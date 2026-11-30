@@ -140,10 +140,10 @@ export const deleteGoal = async (req, res) => {
     }
 
     if (goal.userId.toString() !== req.userId) {
-      return res.status(401).json({ success: false, message: 'Not authorized' });
+      return res.status(401).json({ success: false, message: 'Not authorized to delete this goal' });
     }
 
-    await goal.deleteOne();
+    await Goal.findByIdAndDelete(req.params.id);
 
     res.status(200).json({
       success: true,
@@ -152,7 +152,8 @@ export const deleteGoal = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: 'Server Error'
+      message: error.message
     });
   }
 };
+

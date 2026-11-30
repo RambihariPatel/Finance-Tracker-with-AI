@@ -20,8 +20,8 @@ export const initCronJobs = () => {
       for (const sub of dueSubscriptions) {
         // 1. Convert amount based on today's live rate
         // We need the user's baseCurrency to calculate baseAmount correctly
-        const user = await sub.populate('userId');
-        const userBaseCurrency = user.userId.baseCurrency || 'INR';
+        await sub.populate('userId');
+        const userBaseCurrency = sub.userId?.baseCurrency || 'INR';
         const liveBaseAmount = await convertAmount(sub.amount, sub.currency, userBaseCurrency);
 
         // 2. Create the transaction

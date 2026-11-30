@@ -11,6 +11,9 @@ export const setBudget = async (req, res) => {
       });
     }
 
+    // Check if budget already exists to determine status code
+    const existing = await Budget.findOne({ userId: req.userId });
+
     const budget = await Budget.findOneAndUpdate(
       { userId: req.userId },
       {
@@ -21,7 +24,7 @@ export const setBudget = async (req, res) => {
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
 
-    res.status(200).json({
+    res.status(existing ? 200 : 201).json({
       success: true,
       message: 'Budget saved successfully',
       data: budget
@@ -71,22 +74,18 @@ export const updateBudget = async (req, res) => {
       });
     }
 
+    const updateData = {
+      monthlyBudget: Number(monthlyBudget),
+      updatedAt: new Date()
+    };
+    if (categoryBudgets !== undefined) updateData.categoryBudgets = categoryBudgets;
+
+    // upsert: create if not found, update if found
     const budget = await Budget.findOneAndUpdate(
       { userId: req.userId },
-      {
-        monthlyBudget: Number(monthlyBudget),
-        categoryBudgets,
-        updatedAt: new Date()
-      },
-      { new: true, runValidators: true }
+      updateData,
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
-
-    if (!budget) {
-      return res.status(404).json({
-        success: false,
-        message: 'Budget not found'
-      });
-    }
 
     res.status(200).json({
       success: true,
