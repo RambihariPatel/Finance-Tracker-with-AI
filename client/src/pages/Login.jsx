@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { loginUser } from '../redux/slices/authSlice'
+import { clearError, loginUser } from '../redux/slices/authSlice'
 
 function Login() {
   const [formData, setFormData] = useState({ email: '', password: '' })
@@ -12,6 +12,10 @@ function Login() {
   const dispatch = useDispatch()
   const location = useLocation()
   const successMessage = location.state?.message || ''
+
+  useEffect(() => {
+    dispatch(clearError())
+  }, [dispatch])
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })

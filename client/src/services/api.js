@@ -9,7 +9,8 @@ import axios from 'axios'
 const getBaseURL = () => {
   // Explicitly set via Vercel/build env var → highest priority
   if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL
+    const cleaned = import.meta.env.VITE_API_URL.trim().replace(/\/+$/, '')
+    return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`
   }
 
   // Development fallback

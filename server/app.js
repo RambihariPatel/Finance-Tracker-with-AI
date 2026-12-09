@@ -28,12 +28,16 @@ app.use(helmet());
 // In production: allow FRONTEND_URL env var + localhost for dev
 // Note: cors() with no args allows ALL origins — fine for a public API.
 // We restrict only if FRONTEND_URL is explicitly set.
-const corsOptions = process.env.FRONTEND_URL
+const frontendOrigin = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.trim().replace(/\/+$/, '')
+  : '';
+
+const corsOptions = frontendOrigin
   ? {
       origin: [
-        process.env.FRONTEND_URL,
+        frontendOrigin,
         // also allow the www variant
-        process.env.FRONTEND_URL.replace('https://', 'https://www.'),
+        frontendOrigin.replace('https://', 'https://www.'),
         'http://localhost:5173',
         'http://localhost:3000',
       ].filter(Boolean),
@@ -49,15 +53,15 @@ app.options('*', cors(corsOptions)); // pre-flight for all routes
 // ───── Rate Limiting ─────
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: 'Too many requests from this IP, please try again after 15 minutes',
+  max: 200,
+  message: { success: false, message: 'Too many requests from this IP, please try again after 15 minutes' },
   standardHeaders: true,
   legacyHeaders: false,
 });
 app.use('/api', limiter);
 
 // ───── Basic Middlewares ─────
-app.use(express.json({ limit: '10kb' }));
+app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // ───── Data Sanitization ─────

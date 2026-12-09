@@ -95,6 +95,9 @@ const authSlice = createSlice({
       state.error = ''
       localStorage.removeItem('token')
       localStorage.removeItem('user')
+    },
+    clearError: (state) => {
+      state.error = ''
     }
   },
   extraReducers: (builder) => {
@@ -154,5 +157,5 @@ const authSlice = createSlice({
   }
 })
 
-export const { setLoading, setUser, updateUser, logout } = authSlice.actions
+export const { setLoading, setUser, updateUser, logout, clearError } = authSlice.actions
 export default authSlice.reducer
