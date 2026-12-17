@@ -20,7 +20,7 @@ export const getDashboardSummary = async (req, res) => {
       nextDueDate: { $gte: today, $lte: nextWeek }
     }).sort({ nextDueDate: 1 });
 
-    const projectedBalance = summary.savings - upcomingBills.reduce((acc, sub) => acc + sub.baseAmount, 0);
+    const projectedBalance = summary.savings - upcomingBills.reduce((acc, sub) => acc + (Number(sub.baseAmount ?? sub.amount) || 0), 0);
 
     res.status(200).json({
       success: true,

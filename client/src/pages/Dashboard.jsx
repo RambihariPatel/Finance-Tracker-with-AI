@@ -28,17 +28,25 @@ function Dashboard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    const fetchSummary = async () => {
-      try {
-        const response = await getDashboardSummary()
-        setSummary(response.data.data)
-      } catch (err) {
-        setError('Failed to load dashboard data')
-      } finally {
-        setLoading(false)
+  const fetchSummary = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const response = await getDashboardSummary()
+      const data = response?.data?.data
+      if (!data || typeof data !== 'object') {
+        throw new Error('Invalid dashboard response from server')
       }
+      setSummary(data)
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Failed to load dashboard data'
+      setError(msg)
+    } finally {
+      setLoading(false)
     }
+  }
+
+  useEffect(() => {
     fetchSummary()
   }, [])
 
@@ -46,17 +54,27 @@ function Dashboard() {
     try {
       await dispatch(paySubscription(id)).unwrap()
       toast.success('Subscription Paid Successfully!')
-      // Refresh dashboard data
-      const response = await getDashboardSummary()
-      setSummary(response.data.data)
+      await fetchSummary()
     } catch (err) {
       toast.error(err || 'Failed to pay subscription')
     }
   }
 
   if (loading) return <div className="text-center py-20 text-xl font-medium text-gray-500">Loading dashboard...</div>
-  if (error) return <div className="p-4 bg-red-50 text-red-600 rounded-lg max-w-4xl mx-auto mt-6">{error}</div>
-  if (!summary) return null
+  if (error || !summary) {
+    return (
+      <div className="p-6 bg-red-50 border border-red-200 text-red-700 rounded-2xl max-w-2xl mx-auto mt-10 text-center space-y-4">
+        <p className="font-bold text-lg">Failed to load dashboard data</p>
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <button
+          onClick={fetchSummary}
+          className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition"
+        >
+          Retry
+        </button>
+      </div>
+    )
+  }
 
   const trend = summary.monthlyTrend || []
   const categories = summary.categoryBreakdown || []
@@ -225,26 +243,30 @@ function Dashboard() {
       })()}
 
       <div className="grid gap-6 xl:grid-cols-3">
-        <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm xl:col-span-2">
+        <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm xl:col-span-2 min-w-0">
           <h2 className="text-lg font-bold text-gray-800 border-b pb-4 mb-4">Monthly Spending Trend</h2>
           <div className="h-80 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={trend} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#888'}} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#888'}} tickFormatter={(value) => `${getCurrencySymbol(user?.baseCurrency)}${value}`} />
-                <Tooltip cursor={{fill: '#f5f5f5'}} contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}}/>
-                <Line type="monotone" dataKey="expense" stroke="#ef4444" strokeWidth={3} dot={{r: 4, fill: '#ef4444'}} activeDot={{r: 6}} />
-              </LineChart>
-            </ResponsiveContainer>
+            {trend.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <LineChart data={trend} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#888'}} />
+                  <YAxis axisLine={false} tickLine={false} tick={{fill: '#888'}} tickFormatter={(value) => `${getCurrencySymbol(user?.baseCurrency)}${value}`} />
+                  <Tooltip cursor={{fill: '#f5f5f5'}} contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}}/>
+                  <Line type="monotone" dataKey="expense" stroke="#ef4444" strokeWidth={3} dot={{r: 4, fill: '#ef4444'}} activeDot={{r: 6}} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-gray-400">Add transactions to see your spending trend</div>
+            )}
           </div>
         </section>
 
-        <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm min-w-0">
           <h2 className="text-lg font-bold text-gray-800 border-b pb-4 mb-4">Category Distribution</h2>
           <div className="h-80 w-full">
             {formattedCategories.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <PieChart>
                   <Pie
                     data={formattedCategories}
@@ -279,19 +301,23 @@ function Dashboard() {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
-        <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm xl:col-span-2">
+        <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm xl:col-span-2 min-w-0">
           <h2 className="text-lg font-bold text-gray-800 border-b pb-4 mb-4">Income vs Expense</h2>
           <div className="h-80 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={incomeExpense} margin={{ top: 5, right: 20, bottom: 5, left: 0 }} barGap={8}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#888'}} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#888'}} tickFormatter={(value) => `${getCurrencySymbol(user?.baseCurrency)}${value}`} />
-                <Tooltip cursor={{fill: '#f5f5f5'}} contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}}/>
-                <Bar dataKey="Income" fill="#10b981" radius={[4, 4, 0, 0]} maxBarSize={50} />
-                <Bar dataKey="Expense" fill="#ef4444" radius={[4, 4, 0, 0]} maxBarSize={50} />
-              </BarChart>
-            </ResponsiveContainer>
+            {incomeExpense.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <BarChart data={incomeExpense} margin={{ top: 5, right: 20, bottom: 5, left: 0 }} barGap={8}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#888'}} />
+                  <YAxis axisLine={false} tickLine={false} tick={{fill: '#888'}} tickFormatter={(value) => `${getCurrencySymbol(user?.baseCurrency)}${value}`} />
+                  <Tooltip cursor={{fill: '#f5f5f5'}} contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}}/>
+                  <Bar dataKey="Income" fill="#10b981" radius={[4, 4, 0, 0]} maxBarSize={50} />
+                  <Bar dataKey="Expense" fill="#ef4444" radius={[4, 4, 0, 0]} maxBarSize={50} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-gray-400">No monthly data yet</div>
+            )}
           </div>
         </section>
 

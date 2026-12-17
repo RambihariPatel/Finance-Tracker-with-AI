@@ -32,10 +32,13 @@ export const summarizeTransactions = (transactions = [], budget = null) => {
 
   const monthlyBuckets = new Map();
   transactions.forEach((item) => {
-    const date = new Date(item.transactionDate);
+    const date = new Date(item.transactionDate || item.createdAt || Date.now());
+    if (Number.isNaN(date.getTime())) return;
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
     const current = monthlyBuckets.get(key) || { month: key, income: 0, expense: 0 };
-    current[item.type] += (item.baseAmount || item.amount);
+    if (item.type === 'income' || item.type === 'expense') {
+      current[item.type] += Number(item.baseAmount ?? item.amount) || 0;
+    }
     monthlyBuckets.set(key, current);
   });
 

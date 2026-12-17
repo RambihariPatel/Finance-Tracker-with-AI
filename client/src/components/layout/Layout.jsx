@@ -8,7 +8,9 @@ const PAGE_NAMES = {
   '/dashboard': 'Dashboard',
   '/transactions': 'Transactions',
   '/budget': 'Budget',
+  '/subscriptions': 'Subscriptions',
   '/insights': 'AI Insights',
+  '/goals': 'Goals',
   '/groups': 'Group Splitter',
   '/reports': 'Reports',
   '/profile': 'Profile'

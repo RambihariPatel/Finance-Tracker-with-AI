@@ -36,7 +36,10 @@ export const refreshUser = createAsyncThunk('auth/me', async (_, { rejectWithVal
     const response = await authService.getMe()
     return response.data.user
   } catch (error) {
-    return rejectWithValue(getError(error))
+    return rejectWithValue({
+      status: error.response?.status || null,
+      message: getError(error)
+    })
   }
 })
 
@@ -138,16 +141,21 @@ const authSlice = createSlice({
       })
       // refreshUser
       .addCase(refreshUser.fulfilled, (state, action) => {
-        state.user = action.payload
-        state.isAuthenticated = true
-        localStorage.setItem('user', JSON.stringify(action.payload))
+        if (action.payload) {
+          state.user = action.payload
+          state.isAuthenticated = true
+          localStorage.setItem('user', JSON.stringify(action.payload))
+        }
       })
-      .addCase(refreshUser.rejected, (state) => {
-        state.user = null
-        state.token = null
-        state.isAuthenticated = false
-        localStorage.removeItem('token')
-        localStorage.removeItem('user')
+      .addCase(refreshUser.rejected, (state, action) => {
+        // Only log out on explicit 401; keep session during network/cold-start blips
+        if (action.payload?.status === 401) {
+          state.user = null
+          state.token = null
+          state.isAuthenticated = false
+          localStorage.removeItem('token')
+          localStorage.removeItem('user')
+        }
       })
       // updateProfileThunk
       .addCase(updateProfileThunk.fulfilled, (state, action) => {
