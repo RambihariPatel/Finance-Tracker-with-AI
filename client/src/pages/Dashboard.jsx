@@ -14,6 +14,10 @@ import {
   YAxis
 } from 'recharts'
 import { getDashboardSummary } from '../services/dashboardService'
+import { createTransaction } from '../services/transactionService'
+import { setBudget } from '../services/budgetService'
+import { createGoal } from '../services/goalService'
+import { createSubscription } from '../services/subscriptionService'
 import { formatCurrency, formatDate, getCurrencySymbol } from '../utils/format'
 import { useSelector, useDispatch } from 'react-redux'
 import { paySubscription } from '../redux/slices/subscriptionSlice'
@@ -26,6 +30,7 @@ function Dashboard() {
   const { user } = useSelector((state) => state.auth)
   const [summary, setSummary] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [seedingDemo, setSeedingDemo] = useState(false)
   const [error, setError] = useState('')
 
   const fetchSummary = async () => {
@@ -60,6 +65,45 @@ function Dashboard() {
     }
   }
 
+  const handleLoadDemoData = async () => {
+    setSeedingDemo(true)
+    try {
+      const currency = user?.baseCurrency || 'INR'
+      const today = new Date().toISOString().slice(0, 10)
+      const lastMonth = new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString().slice(0, 10)
+      const nextWeek = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)
+      const nextYear = new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().slice(0, 10)
+
+      await setBudget({
+        monthlyBudget: 40000,
+        categoryBudgets: [
+          { category: 'Food', limit: 8000 },
+          { category: 'Rent', limit: 15000 },
+          { category: 'Transport', limit: 4000 },
+          { category: 'Entertainment', limit: 3000 },
+        ],
+      })
+
+      await Promise.all([
+        createTransaction({ type: 'income', title: 'Monthly Salary', amount: 75000, currency, category: 'Salary', paymentMethod: 'bank_transfer', transactionDate: today }),
+        createTransaction({ type: 'income', title: 'Previous Salary', amount: 70000, currency, category: 'Salary', paymentMethod: 'bank_transfer', transactionDate: lastMonth }),
+        createTransaction({ type: 'expense', title: 'Apartment Rent', amount: 15000, currency, category: 'Rent', paymentMethod: 'bank_transfer', transactionDate: today }),
+        createTransaction({ type: 'expense', title: 'Groceries & Dining', amount: 5200, currency, category: 'Food', paymentMethod: 'upi', transactionDate: today }),
+        createTransaction({ type: 'expense', title: 'Metro & Fuel', amount: 2400, currency, category: 'Transport', paymentMethod: 'upi', transactionDate: today }),
+        createTransaction({ type: 'expense', title: 'Last Month Expenses', amount: 22000, currency, category: 'Food', paymentMethod: 'card', transactionDate: lastMonth }),
+        createGoal({ title: 'Emergency Fund', targetAmount: 100000, deadline: nextYear, color: '#4f46e5', icon: '🎯' }),
+        createSubscription({ title: 'Netflix Premium', amount: 649, currency, category: 'Entertainment', frequency: 'monthly', nextDueDate: nextWeek }),
+      ])
+
+      toast.success('Sample demo data loaded!')
+      await fetchSummary()
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to load demo data')
+    } finally {
+      setSeedingDemo(false)
+    }
+  }
+
   if (loading) return <div className="text-center py-20 text-xl font-medium text-gray-500">Loading dashboard...</div>
   if (error || !summary) {
     return (
@@ -90,11 +134,29 @@ function Dashboard() {
     Expense: t.expense
   }))
 
+  const isDashboardEmpty =
+    (summary.totalIncome || 0) === 0 &&
+    (summary.totalExpense || 0) === 0 &&
+    (summary.monthlyBudget || 0) === 0 &&
+    (!summary.recentTransactions || summary.recentTransactions.length === 0)
+
   return (
     <div className="space-y-8 max-w-7xl mx-auto p-4">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-gray-500 mt-1">Your financial overview</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+          <p className="text-gray-500 mt-1">Your financial overview</p>
+        </div>
+        {isDashboardEmpty && (
+          <button
+            type="button"
+            onClick={handleLoadDemoData}
+            disabled={seedingDemo}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition disabled:opacity-50 w-max"
+          >
+            {seedingDemo ? 'Loading Demo Data...' : '✨ Load Sample Demo Data'}
+          </button>
+        )}
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
@@ -160,7 +222,10 @@ function Dashboard() {
       {summary.monthlyBudget > 0 && (() => {
         const spent = summary.totalExpense || 0
         const budget = summary.monthlyBudget || 0
-        const percentage = Math.min(100, Math.round((spent / budget) * 100))
+        const exceeded = spent > budget
+        const percentage = exceeded
+          ? 100
+          : Math.min(99, Math.floor((spent / budget) * 100))
         const remaining = Math.max(0, budget - spent)
 
         let barGradient = 'linear-gradient(90deg, #4ade80, #22c55e)'
@@ -171,7 +236,7 @@ function Dashboard() {
         let statusText = 'On Track'
         let glowColor = 'shadow-green-100'
 
-        if (percentage >= 100) {
+        if (exceeded) {
           barGradient = 'linear-gradient(90deg, #f87171, #dc2626)'
           statusColor = 'text-red-600'
           statusBg = 'bg-red-50'

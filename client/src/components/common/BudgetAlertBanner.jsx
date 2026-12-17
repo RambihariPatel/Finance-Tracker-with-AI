@@ -28,10 +28,13 @@ function BudgetAlertBanner() {
 
         if (budget <= 0) return
 
-        const percentage = Math.round((spent / budget) * 100)
+        const exceeded = spent > budget
+        const percentage = exceeded
+          ? Math.max(101, Math.round((spent / budget) * 100))
+          : Math.min(99, Math.floor((spent / budget) * 100))
 
-        if (percentage >= 80) {
-          setAlertInfo({ percentage, spent, budget, exceeded: percentage >= 100 })
+        if (percentage >= 80 || exceeded) {
+          setAlertInfo({ percentage, spent, budget, exceeded })
           setVisible(true)
         }
       } catch {

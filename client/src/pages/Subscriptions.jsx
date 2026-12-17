@@ -78,7 +78,15 @@ function Subscriptions() {
     try {
       await dispatch(updateSubscription({
         id: sub._id,
-        subData: { ...sub, status: sub.status === 'active' ? 'paused' : 'active' }
+        subData: {
+          title: sub.title,
+          amount: sub.amount,
+          currency: sub.currency,
+          category: sub.category,
+          frequency: sub.frequency,
+          nextDueDate: sub.nextDueDate,
+          status: sub.status === 'active' ? 'paused' : 'active'
+        }
       })).unwrap()
       toast.success(`Subscription ${sub.status === 'active' ? 'paused' : 'activated'}`)
     } catch (err) {
@@ -98,7 +106,7 @@ function Subscriptions() {
   // Calculate Total Monthly Fixed Cost
   const totalMonthlyCost = subscriptions.reduce((acc, sub) => {
     if (sub.status === 'paused') return acc;
-    let monthlyAmount = sub.baseAmount;
+    let monthlyAmount = Number(sub.baseAmount ?? sub.amount) || 0;
     if (sub.frequency === 'weekly') monthlyAmount *= 4.33;
     if (sub.frequency === 'yearly') monthlyAmount /= 12;
     return acc + monthlyAmount;

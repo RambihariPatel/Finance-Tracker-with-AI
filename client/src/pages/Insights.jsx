@@ -91,9 +91,9 @@ function Insights() {
           ) : insights.length > 0 ? (
             <div className="space-y-4">
               {insights.map((insight, idx) => (
-                <div key={idx} className="p-4 bg-gradient-to-r from-gray-50 to-white border border-gray-100 rounded-xl hover:shadow-md transition">
-                  <h3 className="font-bold text-gray-800 mb-2">{insight.title || 'Insight'}</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">{insight.description || insight}</p>
+                <div key={idx} className="p-4 bg-gray-50 dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl hover:shadow-md transition">
+                  <h3 className="font-bold text-gray-800 dark:text-slate-100 mb-2">{insight.title || 'Insight'}</h3>
+                  <p className="text-gray-600 dark:text-slate-300 text-sm leading-relaxed">{insight.description || insight}</p>
                 </div>
               ))}
             </div>

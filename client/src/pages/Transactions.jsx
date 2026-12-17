@@ -23,10 +23,18 @@ function Transactions() {
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({ ...emptyForm, currency: user?.baseCurrency || 'INR' })
   const [editingId, setEditingId] = useState(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [typeFilter, setTypeFilter] = useState('')
 
   useEffect(() => {
-    dispatch(fetchTransactions({}))
-  }, [dispatch])
+    const timer = setTimeout(() => {
+      dispatch(fetchTransactions({
+        ...(searchQuery.trim() && { search: searchQuery.trim() }),
+        ...(typeFilter && { type: typeFilter }),
+      }))
+    }, 250)
+    return () => clearTimeout(timer)
+  }, [dispatch, searchQuery, typeFilter])
 
   useEffect(() => {
     if (error) {
@@ -61,10 +69,13 @@ function Transactions() {
       const action = await dispatch(saveTransaction({ id: editingId, data: formData }))
       if (saveTransaction.fulfilled.match(action)) {
         setShowForm(false)
-        dispatch(fetchTransactions({}))
+        dispatch(fetchTransactions({
+          ...(searchQuery.trim() && { search: searchQuery.trim() }),
+          ...(typeFilter && { type: typeFilter }),
+        }))
         toast.success(editingId ? '✏️ Transaction updated successfully!' : '✅ Transaction added successfully!')
       } else {
-        toast.error('❌ Failed to save transaction. Please try again.')
+        toast.error(action.payload || '❌ Failed to save transaction. Please try again.')
       }
     } catch {
       toast.error('❌ An unexpected error occurred.')
@@ -100,17 +111,36 @@ function Transactions() {
         </div>
       )}
 
+      <div className="flex flex-col sm:flex-row gap-3">
+        <input
+          type="text"
+          placeholder="Search transactions by title or category..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="flex-1 border border-gray-200 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-white"
+        />
+        <select
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+          className="border border-gray-200 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-white sm:w-44"
+        >
+          <option value="">All Types</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+      </div>
+
       <section className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50 text-gray-600 border-b border-gray-200 uppercase text-xs">
               <tr>
-                <th className="px-6 py-4 font-semibold">Title</th>
-                <th className="px-6 py-4 font-semibold">Type</th>
-                <th className="px-6 py-4 font-semibold">Category</th>
-                <th className="px-6 py-4 font-semibold">Date</th>
-                <th className="px-6 py-4 font-semibold">Amount</th>
-                <th className="px-6 py-4 font-semibold text-right">Actions</th>
+                <th className="px-4 py-3.5 font-semibold">Title</th>
+                <th className="px-4 py-3.5 font-semibold">Type</th>
+                <th className="px-4 py-3.5 font-semibold">Category</th>
+                <th className="px-4 py-3.5 font-semibold">Date</th>
+                <th className="px-4 py-3.5 font-semibold">Amount</th>
+                <th className="px-4 py-3.5 font-semibold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -119,22 +149,22 @@ function Transactions() {
               ) : transactions.length > 0 ? (
                 transactions.map((t) => (
                   <tr key={t._id} className="hover:bg-gray-50 transition">
-                    <td className="px-6 py-4 font-medium text-gray-800">{t.title}</td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3.5 font-medium text-gray-800">{t.title}</td>
+                    <td className="px-4 py-3.5">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${t.type === 'income' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                         {t.type}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-gray-600">{t.category}</td>
-                    <td className="px-6 py-4 text-gray-500">{formatDate(t.transactionDate)}</td>
-                    <td className="px-6 py-4 font-semibold text-gray-800">
+                    <td className="px-4 py-3.5 text-gray-600">{t.category}</td>
+                    <td className="px-4 py-3.5 text-gray-500 whitespace-nowrap">{formatDate(t.transactionDate)}</td>
+                    <td className="px-4 py-3.5 font-semibold text-gray-800 whitespace-nowrap">
                       {formatCurrency(t.amount, t.currency || 'INR')}
                       {t.currency && t.currency !== user?.baseCurrency && (
                         <div className="text-xs text-gray-400">({formatCurrency(t.baseAmount || t.amount, user?.baseCurrency)})</div>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <button onClick={() => openEdit(t)} className="text-indigo-600 hover:text-indigo-900 mr-4 font-medium">Edit</button>
+                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                      <button onClick={() => openEdit(t)} className="text-indigo-600 hover:text-indigo-900 mr-3 font-medium">Edit</button>
                       <button onClick={() => deleteItem(t._id)} className="text-red-500 hover:text-red-700 font-medium">Delete</button>
                     </td>
                   </tr>
@@ -193,7 +223,7 @@ function Transactions() {
                     >
                       {SUPPORTED_CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
-                    <input type="number" required placeholder="0.00" min="0" step="0.01"
+                    <input type="number" required placeholder="0.00" min="0.01" step="0.01"
                       className="w-full border rounded-r-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none"
                       value={formData.amount} onChange={(e) => setFormData({...formData, amount: e.target.value})}
                     />

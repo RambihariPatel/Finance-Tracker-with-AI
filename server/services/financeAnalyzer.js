@@ -87,8 +87,11 @@ export const analyzeFinance = ({ transactions = [], budget = null, baseCurrency 
   }
 
   if (summary.monthlyBudget > 0) {
-    const used = Math.round((summary.totalExpense / summary.monthlyBudget) * 100);
-    if (used >= 100) {
+    const rawPct = (summary.totalExpense / summary.monthlyBudget) * 100;
+    const used = summary.totalExpense > summary.monthlyBudget
+      ? Math.max(101, Math.round(rawPct))
+      : Math.min(99, Math.floor(rawPct));
+    if (summary.totalExpense > summary.monthlyBudget) {
       insights.push({ title: "⚠️ Budget Alert", description: `Oops! You have crossed your monthly budget by ${formatCurrency(Math.abs(summary.budgetRemaining), baseCurrency)}. Try to cut back on non-essentials.` });
     } else if (used >= 80) {
       insights.push({ title: "👀 Watch Your Spending", description: `You have used ${used}% of your budget for this month. It's time to slow down a bit!` });

@@ -38,5 +38,16 @@ describe('Finance Analyzer Service', () => {
     expect(populated.insights.some((i) => i.title.includes('Budget Alert'))).toBe(true);
     expect(populated.insights.some((i) => i.title.includes('Category Over Limit'))).toBe(true);
     expect(populated.predictedExpense).toBe(25000);
+
+    const nearLimit = analyzeFinance({
+      transactions: [
+        { type: 'income', amount: 145000, baseAmount: 145000, category: 'Salary', transactionDate: '2026-12-01' },
+        { type: 'expense', amount: 44850, baseAmount: 44850, category: 'Food', transactionDate: '2026-12-05' },
+      ],
+      budget: { monthlyBudget: 45000, categoryBudgets: [] },
+      baseCurrency: 'INR',
+    });
+    expect(nearLimit.insights.some((i) => i.title.includes('Budget Alert'))).toBe(false);
+    expect(nearLimit.insights.some((i) => i.description.includes('99%'))).toBe(true);
   });
 });

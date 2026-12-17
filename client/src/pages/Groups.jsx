@@ -166,7 +166,7 @@ function Groups() {
                   </span>
                 </div>
                 <div className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-semibold px-2.5 py-1 rounded-lg">
-                  {group.members?.length} members
+                  {group.members?.length === 1 ? '1 member' : `${group.members?.length || 0} members`}
                 </div>
               </div>
 

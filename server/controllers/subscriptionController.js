@@ -75,16 +75,18 @@ export const updateSubscription = async (req, res) => {
       newBaseAmount = await convertAmount(amount || subscription.amount, currency || subscription.currency, user.baseCurrency || 'INR');
     }
 
-    subscription = await Subscription.findByIdAndUpdate(req.params.id, {
-      title,
-      amount,
-      currency,
+    const updates = {
+      ...(title !== undefined && { title }),
+      ...(amount !== undefined && { amount }),
+      ...(currency !== undefined && { currency }),
       baseAmount: newBaseAmount,
-      category,
-      frequency,
-      nextDueDate,
-      status
-    }, { new: true, runValidators: true });
+      ...(category !== undefined && { category }),
+      ...(frequency !== undefined && { frequency }),
+      ...(nextDueDate !== undefined && { nextDueDate }),
+      ...(status !== undefined && { status }),
+    };
+
+    subscription = await Subscription.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true });
 
     res.status(200).json({
       success: true,

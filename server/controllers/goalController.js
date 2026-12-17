@@ -68,14 +68,15 @@ export const updateGoal = async (req, res) => {
     }
 
     const { title, targetAmount, deadline, color, icon } = req.body;
+    const updates = {
+      ...(title !== undefined && { title }),
+      ...(targetAmount !== undefined && { targetAmount }),
+      ...(deadline !== undefined && { deadline }),
+      ...(color !== undefined && { color }),
+      ...(icon !== undefined && { icon }),
+    };
 
-    goal = await Goal.findByIdAndUpdate(req.params.id, {
-      title,
-      targetAmount,
-      deadline,
-      color,
-      icon
-    }, {
+    goal = await Goal.findByIdAndUpdate(req.params.id, updates, {
       new: true,
       runValidators: true
     });

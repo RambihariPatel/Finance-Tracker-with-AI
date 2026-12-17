@@ -211,11 +211,11 @@ function Reports() {
               { label: 'Savings', value: report.savings, color: 'text-indigo-600', bg: 'bg-indigo-50', icon: '🏦' },
               { label: 'Budget Left', value: report.budgetRemaining, color: 'text-amber-600', bg: 'bg-amber-50', icon: '🎯' }
             ].map(({ label, value, color, bg, icon }) => (
-              <div key={label} className={`${bg} rounded-2xl p-5 border border-white shadow-sm`}>
+              <div key={label} className={`${bg} rounded-2xl p-5 border border-white shadow-sm min-w-0`}>
                 <p className="text-xs font-bold text-gray-500 uppercase tracking-widest flex items-center gap-1">
                   <span>{icon}</span> {label}
                 </p>
-                <p className={`text-2xl font-black mt-2 ${color}`}>{formatCurrency(value, user?.baseCurrency)}</p>
+                <p className={`text-xl lg:text-2xl font-black mt-2 truncate ${color}`}>{formatCurrency(value, user?.baseCurrency)}</p>
               </div>
             ))}
           </div>
