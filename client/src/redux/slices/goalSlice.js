@@ -117,22 +117,43 @@ const goalSlice = createSlice({
         state.error = action.payload;
       })
       // update
+      .addCase(updateGoal.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
       .addCase(updateGoal.fulfilled, (state, action) => {
+        state.loading = false;
         const index = state.goals.findIndex(g => g._id === action.payload._id);
         if (index !== -1) {
           state.goals[index] = action.payload;
         }
       })
+      .addCase(updateGoal.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
       // add funds
+      .addCase(addFundsToGoal.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
       .addCase(addFundsToGoal.fulfilled, (state, action) => {
+        state.loading = false;
         const index = state.goals.findIndex(g => g._id === action.payload._id);
         if (index !== -1) {
           state.goals[index] = action.payload;
         }
+      })
+      .addCase(addFundsToGoal.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       })
       // delete
       .addCase(deleteGoal.fulfilled, (state, action) => {
         state.goals = state.goals.filter(g => g._id !== action.payload);
+      })
+      .addCase(deleteGoal.rejected, (state, action) => {
+        state.error = action.payload;
       });
   }
 });

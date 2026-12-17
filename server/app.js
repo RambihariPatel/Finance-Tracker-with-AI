@@ -22,30 +22,39 @@ const app = express();
 // ───── Trust Render/proxy headers (required for express-rate-limit on Render/Heroku) ─────
 app.set('trust proxy', 1);
 
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+}));
 
 // ───── CORS ─────
-// In production: allow FRONTEND_URL env var + localhost for dev
-// Note: cors() with no args allows ALL origins — fine for a public API.
-// We restrict only if FRONTEND_URL is explicitly set.
-const frontendOrigin = process.env.FRONTEND_URL
-  ? process.env.FRONTEND_URL.trim().replace(/\/+$/, '')
-  : '';
+// Allow configured FRONTEND_URL, localhost/127.0.0.1 dev servers, and Vercel/Render preview & production deployments.
+const configuredOrigins = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.split(',')
+      .map((u) => u.trim().replace(/\/+$/, ''))
+      .filter(Boolean)
+      .flatMap((u) => [u, u.startsWith('https://www.') ? u.replace('https://www.', 'https://') : u.replace('https://', 'https://www.')])
+  : [];
 
-const corsOptions = frontendOrigin
-  ? {
-      origin: [
-        frontendOrigin,
-        // also allow the www variant
-        frontendOrigin.replace('https://', 'https://www.'),
-        'http://localhost:5173',
-        'http://localhost:3000',
-      ].filter(Boolean),
-      credentials: true,
-      methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+  if (configuredOrigins.includes(origin)) return true;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+  if (/^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$/.test(origin)) return true;
+  if (/^https:\/\/[a-zA-Z0-9-]+\.onrender\.com$/.test(origin)) return true;
+  return configuredOrigins.length === 0;
+};
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (isAllowedOrigin(origin)) {
+      return callback(null, true);
     }
-  : {}; // No FRONTEND_URL set → allow all origins (open CORS for dev/testing)
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
 
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions)); // pre-flight for all routes

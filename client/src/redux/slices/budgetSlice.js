@@ -51,11 +51,20 @@ const budgetSlice = createSlice({
         state.error = action.payload
       })
       
+      .addCase(saveBudget.pending, (state) => {
+        state.loading = true
+        state.error = ''
+      })
       .addCase(saveBudget.fulfilled, (state, action) => {
+        state.loading = false
         if (action.payload) {
           state.monthlyBudget = action.payload.monthlyBudget
           state.categories = action.payload.categoryBudgets || []
         }
+      })
+      .addCase(saveBudget.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload
       })
   }
 })

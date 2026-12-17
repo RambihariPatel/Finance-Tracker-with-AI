@@ -162,14 +162,14 @@ export const getGroupDetails = async (req, res) => {
     });
 
     expenses.forEach(expense => {
-      const payerId = expense.paidBy._id.toString();
-      if (balances[payerId]) {
+      const payerId = expense.paidBy?._id?.toString();
+      if (payerId && balances[payerId]) {
         balances[payerId].balance += expense.amount;
       }
 
       expense.splits.forEach(split => {
-        const splitUserId = split.userId._id.toString();
-        if (balances[splitUserId]) {
+        const splitUserId = split.userId?._id?.toString();
+        if (splitUserId && balances[splitUserId]) {
           balances[splitUserId].balance -= split.amount;
         }
       });
@@ -376,8 +376,8 @@ export const deleteExpense = async (req, res) => {
     }
 
     // Only allow deletion if user is: creator of group OR creator of expense/payer
-    const isGroupCreator = group.creator.toString() === req.userId;
-    const isPayer = expense.paidBy.toString() === req.userId;
+    const isGroupCreator = group.creator?.toString() === req.userId;
+    const isPayer = expense.paidBy?.toString() === req.userId;
 
     if (!isGroupCreator && !isPayer) {
       return res.status(403).json({

@@ -13,10 +13,16 @@ const sendEmail = async (options) => {
           user: process.env.EMAIL_USER,
           pass: process.env.EMAIL_PASS,
         },
+        connectionTimeout: 5000,
+        greetingTimeout: 5000,
+        socketTimeout: 5000,
       });
       senderEmail = process.env.EMAIL_USER;
+    } else if (process.env.NODE_ENV === 'production') {
+      // Skip Ethereal test SMTP in production when no email credentials are configured
+      return false;
     } else {
-      // Fallback: Create a fake testing account automatically
+      // Fallback in dev/test: Create a fake testing account automatically
       console.log('----------------------------------------------------');
       console.log('No email credentials found. Generating a fake test email account...');
       const testAccount = await nodemailer.createTestAccount();
@@ -29,6 +35,9 @@ const sendEmail = async (options) => {
           user: testAccount.user, 
           pass: testAccount.pass, 
         },
+        connectionTimeout: 5000,
+        greetingTimeout: 5000,
+        socketTimeout: 5000,
       });
       senderEmail = testAccount.user;
     }

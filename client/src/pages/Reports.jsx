@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { getMonthlyReport, downloadMonthlyReport } from '../services/reportService'
-import { formatCurrency, formatDate } from '../utils/format'
+import { formatCurrency, formatDate, getCurrencySymbol } from '../utils/format'
 import * as XLSX from 'xlsx'
 import { useSelector } from 'react-redux'
 
@@ -73,7 +73,7 @@ function Reports() {
   const exportPdf = async () => {
     try {
       const res = await downloadMonthlyReport(params)
-      const url = window.URL.createObjectURL(new Blob([res.data]))
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }))
       const link = document.createElement('a')
       link.href = url
       link.setAttribute('download', `finance-report-${params.year}-${String(params.month).padStart(2, '0')}.pdf`)
@@ -104,21 +104,22 @@ function Reports() {
     ]
 
     // Sheet 2: Transactions
+    const currSym = getCurrencySymbol(user?.baseCurrency)
     const txData = [
-      ['Date', 'Title', 'Category', 'Type', 'Payment Method', 'Amount (₹)'],
+      ['Date', 'Title', 'Category', 'Type', 'Payment Method', `Amount (${currSym})`],
       ...(report.transactions || []).map((t) => [
         formatDate(t.transactionDate),
         t.title,
         t.category,
         t.type,
         t.paymentMethod || '-',
-        t.amount,
+        t.baseAmount || t.amount,
       ])
     ]
 
     // Sheet 3: Category Breakdown
     const catData = [
-      ['Category', 'Total Spent (₹)'],
+      ['Category', `Total Spent (${currSym})`],
       ...(report.categoryBreakdown || []).map((c) => [c._id || c.category, c.amount || c.total])
     ]
 
@@ -230,7 +231,7 @@ function Reports() {
                       <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#888', fontSize: 12 }}
                         tickFormatter={(name) => `${getCategoryIcon(name)} ${name}`}
                       />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#888', fontSize: 12 }} tickFormatter={(v) => `₹${v}`} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#888', fontSize: 12 }} tickFormatter={(v) => `${getCurrencySymbol(user?.baseCurrency)}${v}`} />
                       <Tooltip
                         contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                         formatter={(value, name) => [formatCurrency(value, user?.baseCurrency), 'Amount']}

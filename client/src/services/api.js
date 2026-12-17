@@ -6,11 +6,18 @@ import axios from 'axios'
 //    for cross-origin, so we rely on the env var. If missing, show a clear error.
 // 3. In development → fallback to localhost:5000
 
+const DEFAULT_PROD_API_URL = 'https://finance-tracker-with-ai.onrender.com/api'
+
 const getBaseURL = () => {
   // Explicitly set via Vercel/build env var → highest priority
   if (import.meta.env.VITE_API_URL) {
     const cleaned = import.meta.env.VITE_API_URL.trim().replace(/\/+$/, '')
     return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`
+  }
+
+  // Production fallback: never point live Vercel builds to localhost
+  if (import.meta.env.PROD) {
+    return DEFAULT_PROD_API_URL
   }
 
   // Development fallback
@@ -19,11 +26,20 @@ const getBaseURL = () => {
 
 const API = axios.create({
   baseURL: getBaseURL(),
-  timeout: 30000, // 30s timeout (handles Render cold start)
+  timeout: 65000, // 65s timeout (handles Render free-tier cold start)
   headers: {
     'Content-Type': 'application/json',
   },
 })
+
+let lastWakePing = 0
+export const wakeUpServer = () => {
+  const now = Date.now()
+  if (now - lastWakePing < 60000) return
+  lastWakePing = now
+  const healthUrl = getBaseURL().replace(/\/api$/, '') + '/health'
+  fetch(healthUrl, { method: 'GET', mode: 'cors' }).catch(() => {})
+}
 
 // Attach JWT token to every request
 API.interceptors.request.use((config) => {

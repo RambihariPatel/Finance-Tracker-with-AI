@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
 import { getDashboardSummary } from '../../services/dashboardService'
+import { formatCurrency } from '../../utils/format'
 
 // How many hours before showing the banner again after being dismissed
 const DISMISS_DURATION_HOURS = 6
 
 function BudgetAlertBanner() {
+  const { user } = useSelector((state) => state.auth)
   const [alertInfo, setAlertInfo] = useState(null) // { percentage, spent, budget, status }
   const [visible, setVisible] = useState(false)
 
@@ -48,8 +51,7 @@ function BudgetAlertBanner() {
 
   const { percentage, spent, budget, exceeded } = alertInfo
 
-  const formatINR = (val) =>
-    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val || 0)
+  const formatMoney = (val) => formatCurrency(val, user?.baseCurrency || 'INR')
 
   return (
     <div
@@ -71,8 +73,8 @@ function BudgetAlertBanner() {
           </span>
           <span className="opacity-90 text-xs sm:text-sm">
             {exceeded
-              ? `You've spent ${formatINR(spent)} — ${percentage}% of your ${formatINR(budget)} budget. Consider reducing expenses.`
-              : `You've used ${percentage}% of your budget (${formatINR(spent)} of ${formatINR(budget)}). You're almost at the limit!`
+              ? `You've spent ${formatMoney(spent)} — ${percentage}% of your ${formatMoney(budget)} budget. Consider reducing expenses.`
+              : `You've used ${percentage}% of your budget (${formatMoney(spent)} of ${formatMoney(budget)}). You're almost at the limit!`
             }
           </span>
         </div>

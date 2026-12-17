@@ -1,12 +1,14 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { useEffect } from 'react'
+import { wakeUpServer } from '../services/api'
 
 function Landing() {
   const { isAuthenticated } = useSelector((state) => state.auth)
   const navigate = useNavigate()
 
   useEffect(() => {
+    wakeUpServer()
     if (isAuthenticated) navigate('/dashboard', { replace: true })
   }, [isAuthenticated, navigate])
 

@@ -56,10 +56,10 @@ export const createTransaction = async (req, res) => {
   try {
     const { type, title, amount, currency, category, paymentMethod, description, transactionDate } = req.body;
 
-    if (!type || !title?.trim() || amount === undefined || Number(amount) <= 0 || !category?.trim()) {
+    if (!['income', 'expense'].includes(type) || !title?.trim() || amount === undefined || Number(amount) <= 0 || !category?.trim()) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide type, title, amount greater than zero and category'
+        message: 'Please provide valid type (income/expense), title, amount greater than zero and category'
       });
     }
 
@@ -81,9 +81,9 @@ export const createTransaction = async (req, res) => {
       transactionDate: transactionDate || new Date()
     });
 
-    // Check budget if it's an expense
+    // Trigger budget notification in background so SMTP/network never blocks the API response
     if (type === 'expense') {
-      await checkBudgetAndNotify(req.userId);
+      checkBudgetAndNotify(req.userId).catch((err) => console.error('Budget notify error:', err.message));
     }
 
     res.status(201).json({
@@ -195,9 +195,9 @@ export const updateTransaction = async (req, res) => {
       });
     }
 
-    // Check budget if the transaction type is/was expense
+    // Trigger budget notification in background so SMTP/network never blocks the API response
     if (transaction.type === 'expense') {
-      await checkBudgetAndNotify(req.userId);
+      checkBudgetAndNotify(req.userId).catch((err) => console.error('Budget notify error:', err.message));
     }
 
     res.status(200).json({

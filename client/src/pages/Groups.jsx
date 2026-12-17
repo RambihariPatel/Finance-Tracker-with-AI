@@ -7,6 +7,7 @@ import { getCurrencySymbol } from '../utils/format';
 
 function Groups() {
   const { user } = useSelector(state => state.auth);
+  const currentUserId = user?.id || user?._id;
   
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -182,9 +183,9 @@ function Groups() {
                     {group.members?.map(m => (
                       <span
                         key={m._id}
-                        className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 text-xs px-2 py-0.5 rounded-md border border-slate-100 dark:border-slate-850"
+                        className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 text-xs px-2 py-0.5 rounded-md border border-slate-100 dark:border-slate-800"
                       >
-                        {m._id === user?.id ? 'You' : m.name}
+                        {m._id === currentUserId ? 'You' : m.name}
                       </span>
                     ))}
                   </div>

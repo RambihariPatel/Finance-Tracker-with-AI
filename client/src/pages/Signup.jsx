@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { clearError, signupUser, logout } from '../redux/slices/authSlice'
+import { wakeUpServer } from '../services/api'
 
 function Signup() {
   const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' })
@@ -13,15 +14,23 @@ function Signup() {
 
   useEffect(() => {
     dispatch(clearError())
+    wakeUpServer()
   }, [dispatch])
 
   const handleChange = (e) => {
+    if (localError) setLocalError('')
+    if (error) dispatch(clearError())
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLocalError('')
+
+    if (!formData.name.trim() || !formData.email.trim()) {
+      setLocalError('Please enter your name and email address.')
+      return
+    }
 
     if (formData.password !== formData.confirmPassword) {
       setLocalError('Passwords do not match.')
@@ -30,8 +39,8 @@ function Signup() {
 
     try {
       const resultAction = await dispatch(signupUser({ 
-        name: formData.name, 
-        email: formData.email, 
+        name: formData.name.trim(), 
+        email: formData.email.trim(), 
         password: formData.password 
       }))
       
@@ -40,7 +49,12 @@ function Signup() {
         dispatch(logout())
         navigate('/login', { state: { message: 'Account created successfully! Please log in.' } })
       } else {
-        setLocalError(resultAction.payload || 'Signup failed.')
+        const errMsg = resultAction.payload || 'Signup failed.'
+        if (errMsg.toLowerCase().includes('network') || errMsg.toLowerCase().includes('timeout')) {
+          setLocalError('Server is waking up or unreachable, please wait a few seconds and try again.')
+        } else {
+          setLocalError(errMsg)
+        }
       }
     } catch (err) {
       setLocalError('An unexpected error occurred.')

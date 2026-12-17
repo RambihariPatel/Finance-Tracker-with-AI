@@ -28,6 +28,7 @@ export const getDashboardSummary = async (req, res) => {
         totalIncome: summary.totalIncome,
         totalExpense: summary.totalExpense,
         savings: summary.savings,
+        monthlyBudget: summary.monthlyBudget,
         budgetRemaining: summary.budgetRemaining,
         monthlyTrend: summary.monthlyTrend,
         categoryBreakdown: summary.categoryBreakdown,

@@ -22,6 +22,12 @@ function Budget() {
     setLocalCategories(categories || [])
   }, [monthlyBudget, categories])
 
+  useEffect(() => {
+    if (error) {
+      toast.error(error)
+    }
+  }, [error])
+
   const addCategory = () => {
     setLocalCategories([...localCategories, { category: 'Food', limit: 0 }])
   }
@@ -40,14 +46,18 @@ function Budget() {
   const handleSave = async (e) => {
     e.preventDefault()
     try {
+      const normalizedCategories = localCategories.map((c) => ({
+        category: c.category,
+        limit: Number(c.limit) || 0,
+      }))
       const action = await dispatch(saveBudget({
-        monthlyBudget: localBudget,
-        categoryBudgets: localCategories
+        monthlyBudget: Number(localBudget) || 0,
+        categoryBudgets: normalizedCategories
       }))
       if (saveBudget.fulfilled.match(action)) {
         toast.success('💰 Budget saved successfully!')
       } else {
-        toast.error('❌ Failed to save budget. Please try again.')
+        toast.error(action.payload || '❌ Failed to save budget. Please try again.')
       }
     } catch {
       toast.error('❌ An error occurred.')
@@ -61,7 +71,11 @@ function Budget() {
         <p className="text-gray-500">Set limits and track your spending</p>
       </div>
 
-      {error && toast.error(error)}
+      {error && (
+        <div className="bg-red-50 text-red-600 border border-red-200 p-3 rounded-lg text-sm">
+          {error}
+        </div>
+      )}
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <form onSubmit={handleSave} className="space-y-6">
@@ -103,9 +117,13 @@ function Budget() {
                     >
                       <option value="Food">Food</option>
                       <option value="Housing">Housing</option>
+                      <option value="Rent">Rent</option>
                       <option value="Transport">Transport</option>
                       <option value="Utilities">Utilities</option>
+                      <option value="Shopping">Shopping</option>
                       <option value="Entertainment">Entertainment</option>
+                      <option value="Healthcare">Healthcare</option>
+                      <option value="Education">Education</option>
                       <option value="Other">Other</option>
                     </select>
                   </div>

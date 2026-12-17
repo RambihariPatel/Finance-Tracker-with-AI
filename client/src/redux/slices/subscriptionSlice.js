@@ -87,16 +87,37 @@ const subscriptionSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
+      .addCase(createSubscription.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
       .addCase(createSubscription.fulfilled, (state, action) => {
+        state.loading = false;
         state.subscriptions.push(action.payload);
       })
+      .addCase(createSubscription.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(updateSubscription.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
       .addCase(updateSubscription.fulfilled, (state, action) => {
+        state.loading = false;
         const index = state.subscriptions.findIndex(s => s._id === action.payload._id);
         if (index !== -1) state.subscriptions[index] = action.payload;
+      })
+      .addCase(updateSubscription.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       })
       .addCase(paySubscription.fulfilled, (state, action) => {
         const index = state.subscriptions.findIndex(s => s._id === action.payload._id);
         if (index !== -1) state.subscriptions[index] = action.payload;
+      })
+      .addCase(paySubscription.rejected, (state, action) => {
+        state.error = action.payload;
       })
       .addCase(deleteSubscription.fulfilled, (state, action) => {
         state.subscriptions = state.subscriptions.filter(s => s._id !== action.payload);

@@ -11,7 +11,7 @@
   "scripts": {
     "start": "node server/server.js",
     "dev": "nodemon server/server.js",
-    "test": "jest --detectOpenHandles"
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --roots tests --detectOpenHandles"
   },
   "keywords": [
     "finance",

@@ -28,6 +28,12 @@ function Transactions() {
     dispatch(fetchTransactions({}))
   }, [dispatch])
 
+  useEffect(() => {
+    if (error) {
+      toast.error(error)
+    }
+  }, [error])
+
   const openCreate = () => {
     setEditingId(null)
     setFormData({ ...emptyForm, currency: user?.baseCurrency || 'INR' })
@@ -88,7 +94,11 @@ function Transactions() {
         </button>
       </div>
 
-      {error && toast.error(error)}
+      {error && (
+        <div className="bg-red-50 text-red-600 border border-red-200 p-3 rounded-lg text-sm">
+          {error}
+        </div>
+      )}
 
       <section className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="overflow-x-auto">
@@ -197,10 +207,16 @@ function Transactions() {
                   >
                     <option value="Food">Food</option>
                     <option value="Housing">Housing</option>
+                    <option value="Rent">Rent</option>
                     <option value="Transport">Transport</option>
                     <option value="Utilities">Utilities</option>
+                    <option value="Shopping">Shopping</option>
                     <option value="Entertainment">Entertainment</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Education">Education</option>
                     <option value="Salary">Salary</option>
+                    <option value="Freelance">Freelance</option>
+                    <option value="Investments">Investments</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>

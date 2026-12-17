@@ -4,7 +4,7 @@ import { fetchGoals, createGoal, updateGoal, deleteGoal, addFundsToGoal } from '
 import { formatCurrency, getCurrencySymbol, formatDate } from '../utils/format'
 import toast from 'react-hot-toast'
 
-const EMOJIS = ['🎯', '🚗', '✈️', '🏠', '💍', '💻', '🎉', '🎓', '👶', '🏥', ' emergency']
+const EMOJIS = ['🎯', '🚗', '✈️', '🏠', '💍', '💻', '🎉', '🎓', '👶', '🏥', '🚑']
 const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6']
 
 function Goals() {
@@ -226,7 +226,7 @@ function Goals() {
               </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">Target Deadline</label>
-                <input type="date" required min={new Date().toISOString().slice(0,10)}
+                <input type="date" required min={editingId ? undefined : new Date().toISOString().slice(0,10)}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-indigo-500 outline-none"
                   value={formData.deadline} onChange={e => setFormData({...formData, deadline: e.target.value})}
                 />

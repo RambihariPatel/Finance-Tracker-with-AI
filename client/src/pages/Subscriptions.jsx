@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { fetchSubscriptions, createSubscription, updateSubscription, deleteSubscription } from '../redux/slices/subscriptionSlice'
+import { fetchSubscriptions, createSubscription, updateSubscription, deleteSubscription, paySubscription } from '../redux/slices/subscriptionSlice'
 import { formatCurrency, getCurrencySymbol, formatDate } from '../utils/format'
 import toast from 'react-hot-toast'
 
@@ -83,6 +83,15 @@ function Subscriptions() {
       toast.success(`Subscription ${sub.status === 'active' ? 'paused' : 'activated'}`)
     } catch (err) {
       toast.error('Failed to update status')
+    }
+  }
+
+  const handlePayNow = async (id) => {
+    try {
+      await dispatch(paySubscription(id)).unwrap()
+      toast.success('Subscription paid & transaction recorded!')
+    } catch (err) {
+      toast.error(err || 'Failed to pay subscription')
     }
   }
 
@@ -185,6 +194,15 @@ function Subscriptions() {
                       </span>
                     </div>
                   )}
+                  {!isPaused && (
+                    <button
+                      type="button"
+                      onClick={() => handlePayNow(sub._id)}
+                      className="mt-2 w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white font-semibold text-xs transition"
+                    >
+                      Pay Now & Log Expense
+                    </button>
+                  )}
                 </div>
               </div>
             )
@@ -266,7 +284,7 @@ function Subscriptions() {
               </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">Next Due Date</label>
-                <input type="date" required min={new Date().toISOString().slice(0,10)}
+                <input type="date" required min={editingId ? undefined : new Date().toISOString().slice(0,10)}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-indigo-500 outline-none"
                   value={formData.nextDueDate} onChange={e => setFormData({...formData, nextDueDate: e.target.value})}
                 />

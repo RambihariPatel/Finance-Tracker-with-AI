@@ -14,7 +14,7 @@ import {
   YAxis
 } from 'recharts'
 import { getDashboardSummary } from '../services/dashboardService'
-import { formatCurrency, formatDate } from '../utils/format'
+import { formatCurrency, formatDate, getCurrencySymbol } from '../utils/format'
 import { useSelector, useDispatch } from 'react-redux'
 import { paySubscription } from '../redux/slices/subscriptionSlice'
 import toast from 'react-hot-toast'
@@ -232,7 +232,7 @@ function Dashboard() {
               <LineChart data={trend} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#888'}} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#888'}} tickFormatter={(value) => `₹${value}`} />
+                <YAxis axisLine={false} tickLine={false} tick={{fill: '#888'}} tickFormatter={(value) => `${getCurrencySymbol(user?.baseCurrency)}${value}`} />
                 <Tooltip cursor={{fill: '#f5f5f5'}} contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}}/>
                 <Line type="monotone" dataKey="expense" stroke="#ef4444" strokeWidth={3} dot={{r: 4, fill: '#ef4444'}} activeDot={{r: 6}} />
               </LineChart>
@@ -286,7 +286,7 @@ function Dashboard() {
               <BarChart data={incomeExpense} margin={{ top: 5, right: 20, bottom: 5, left: 0 }} barGap={8}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#888'}} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#888'}} tickFormatter={(value) => `₹${value}`} />
+                <YAxis axisLine={false} tickLine={false} tick={{fill: '#888'}} tickFormatter={(value) => `${getCurrencySymbol(user?.baseCurrency)}${value}`} />
                 <Tooltip cursor={{fill: '#f5f5f5'}} contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}}/>
                 <Bar dataKey="Income" fill="#10b981" radius={[4, 4, 0, 0]} maxBarSize={50} />
                 <Bar dataKey="Expense" fill="#ef4444" radius={[4, 4, 0, 0]} maxBarSize={50} />

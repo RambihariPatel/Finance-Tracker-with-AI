@@ -10,6 +10,7 @@ const CATEGORIES = ['Food', 'Rent', 'Transport', 'Shopping', 'Entertainment', 'B
 function GroupDetail() {
   const { id } = useParams();
   const { user } = useSelector(state => state.auth);
+  const currentUserId = user?.id || user?._id;
   const navigate = useNavigate();
 
   const [group, setGroup] = useState(null);
@@ -59,7 +60,7 @@ function GroupDetail() {
         // Pre-fill defaults
         setExpenseForm(prev => ({
           ...prev,
-          paidBy: user?.id || group.members[0]?._id,
+          paidBy: currentUserId || group.members[0]?._id,
         }));
         
         // Pre-populate split lists (everyone active by default)
@@ -74,8 +75,8 @@ function GroupDetail() {
 
         setSettleForm(prev => ({
           ...prev,
-          fromUserId: user?.id || group.members[0]?._id,
-          toUserId: group.members.find(m => m._id !== user?.id)?._id || '',
+          fromUserId: currentUserId || group.members[0]?._id,
+          toUserId: group.members.find(m => m._id !== currentUserId)?._id || '',
         }));
       }
     } catch (err) {
@@ -285,10 +286,10 @@ function GroupDetail() {
             )}
           </div>
           <div className="flex flex-wrap gap-2.5 sm:gap-3">
-            {group.creator?._id === user?.id && (
+            {group.creator?._id === currentUserId && (
               <button
                 onClick={handleDeleteGroup}
-                className="px-5 py-2.5 rounded-xl font-bold border border-red-500/20 bg-red-50 dark:bg-red-950/20 hover:bg-red-100 dark:hover:bg-red-950/40 text-red-650 dark:text-red-400 transition shadow-sm flex items-center gap-1.5 text-sm sm:text-base"
+                className="px-5 py-2.5 rounded-xl font-bold border border-red-500/20 bg-red-50 dark:bg-red-950/20 hover:bg-red-100 dark:hover:bg-red-950/40 text-red-600 dark:text-red-400 transition shadow-sm flex items-center gap-1.5 text-sm sm:text-base"
                 title="Delete this group permanently"
               >
                 <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -299,7 +300,7 @@ function GroupDetail() {
             )}
             <button
               onClick={() => setShowSettleModal(true)}
-              className="px-5 py-2.5 rounded-xl font-bold border border-emerald-500/20 bg-emerald-50 dark:bg-emerald-950/20 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 text-emerald-600 dark:text-emerald-455 transition shadow-sm text-sm sm:text-base"
+              className="px-5 py-2.5 rounded-xl font-bold border border-emerald-500/20 bg-emerald-50 dark:bg-emerald-950/20 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 transition shadow-sm text-sm sm:text-base"
             >
               💸 Settle Up
             </button>
@@ -342,7 +343,7 @@ function GroupDetail() {
             ) : (
               <div className="divide-y divide-slate-100 dark:divide-slate-800/60 max-h-[600px] overflow-y-auto custom-scrollbar pr-2">
                 {expenses.map(expense => {
-                  const isUserPaid = expense.paidBy._id === user?.id;
+                  const isUserPaid = expense.paidBy?._id === currentUserId;
                   const isSettlement = expense.isSettlement;
 
                   return (
@@ -364,14 +365,14 @@ function GroupDetail() {
                           <p className="font-bold text-slate-800 dark:text-slate-100 leading-tight truncate sm:whitespace-normal sm:overflow-visible">
                             {expense.description}
                           </p>
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1.5 text-xs text-slate-400 dark:text-slate-550 font-medium">
-                            <span className="truncate max-w-[120px] sm:max-w-none">Paid by: {isUserPaid ? 'You' : expense.paidBy.name}</span>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1.5 text-xs text-slate-400 dark:text-slate-400 font-medium">
+                            <span className="truncate max-w-[120px] sm:max-w-none">Paid by: {isUserPaid ? 'You' : expense.paidBy?.name}</span>
                             <span>•</span>
                             <span>{formatDate(expense.date)}</span>
                             {!isSettlement && (
                               <>
                                 <span>•</span>
-                                <span className="bg-slate-150 dark:bg-slate-800 px-2 py-0.5 rounded text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
+                                <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
                                   {expense.category}
                                 </span>
                               </>
@@ -395,10 +396,10 @@ function GroupDetail() {
                         </div>
                         
                         {/* Delete option */}
-                        {(group.creator._id === user?.id || expense.paidBy._id === user?.id) && (
+                        {(group.creator?._id === currentUserId || expense.paidBy?._id === currentUserId) && (
                           <button
                             onClick={() => handleDeleteExpense(expense._id)}
-                            className="text-slate-350 hover:text-red-500 dark:hover:text-red-400 p-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                            className="text-slate-400 hover:text-red-500 dark:hover:text-red-400 p-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 transition-opacity"
                             title="Delete Transaction"
                           >
                             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -422,7 +423,7 @@ function GroupDetail() {
             <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-4">👥 Member Balances</h2>
             <div className="space-y-3">
               {netBalances.map(b => {
-                const isMe = b.user._id === user?.id;
+                const isMe = b.user._id === currentUserId;
                 const bal = b.balance;
                 
                 return (
@@ -476,14 +477,14 @@ function GroupDetail() {
             ) : (
               <div className="space-y-4">
                 {simplifiedDebts.map((debt, index) => {
-                  const isIowe = debt.from._id === user?.id;
+                  const isIowe = debt.from._id === currentUserId;
 
                   return (
                     <div
                       key={index}
                       className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-4 transition hover:shadow-sm"
                     >
-                      <div className="text-sm text-slate-650 dark:text-slate-300 leading-relaxed font-medium">
+                      <div className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
                         <span className="font-extrabold text-slate-800 dark:text-white">
                           {debt.from.name}
                         </span>{' '}
@@ -586,7 +587,7 @@ function GroupDetail() {
                     onChange={e => setExpenseForm({ ...expenseForm, paidBy: e.target.value })}
                   >
                     {group.members.map(m => (
-                      <option key={m._id} value={m._id}>{m._id === user?.id ? 'You' : m.name}</option>
+                      <option key={m._id} value={m._id}>{m._id === currentUserId ? 'You' : m.name}</option>
                     ))}
                   </select>
                 </div>
@@ -620,7 +621,7 @@ function GroupDetail() {
 
               {/* Splits Member Fields */}
               <div className="border border-slate-100 dark:border-slate-800 rounded-xl p-3.5 bg-slate-50/50 dark:bg-slate-900/30 max-h-48 overflow-y-auto custom-scrollbar">
-                <span className="text-xs text-slate-400 dark:text-slate-550 uppercase font-semibold block mb-2">
+                <span className="text-xs text-slate-400 dark:text-slate-400 uppercase font-semibold block mb-2">
                   Split Between:
                 </span>
                 
@@ -634,7 +635,7 @@ function GroupDetail() {
                           checked={splitCheckboxState[m._id] || false}
                           onChange={e => setSplitCheckboxState({ ...splitCheckboxState, [m._id]: e.target.checked })}
                         />
-                        {m._id === user?.id ? 'You' : m.name}
+                        {m._id === currentUserId ? 'You' : m.name}
                       </label>
                     ))}
                   </div>
@@ -643,7 +644,7 @@ function GroupDetail() {
                     {group.members.map(m => (
                       <div key={m._id} className="flex items-center justify-between gap-3 text-sm">
                         <span className="font-semibold text-slate-700 dark:text-slate-300">
-                          {m._id === user?.id ? 'You' : m.name}
+                          {m._id === currentUserId ? 'You' : m.name}
                         </span>
                         <div className="relative w-32 flex-shrink-0">
                           <span className="absolute left-2.5 top-2 text-xs text-slate-400 font-semibold">
@@ -653,7 +654,7 @@ function GroupDetail() {
                             type="number"
                             step="0.01"
                             placeholder="0.00"
-                            className="w-full pl-6 pr-2 py-1 text-sm bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-white font-bold outline-none focus:ring-1 focus:ring-indigo-500 text-right"
+                            className="w-full pl-6 pr-2 py-1 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-white font-bold outline-none focus:ring-1 focus:ring-indigo-500 text-right"
                             value={memberSplits[m._id] || ''}
                             onChange={e => setMemberSplits({ ...memberSplits, [m._id]: e.target.value })}
                           />
@@ -702,7 +703,7 @@ function GroupDetail() {
                   onChange={e => setSettleForm({ ...settleForm, fromUserId: e.target.value })}
                 >
                   {group.members.map(m => (
-                    <option key={m._id} value={m._id}>{m._id === user?.id ? 'You' : m.name}</option>
+                    <option key={m._id} value={m._id}>{m._id === currentUserId ? 'You' : m.name}</option>
                   ))}
                 </select>
               </div>
@@ -717,7 +718,7 @@ function GroupDetail() {
                   onChange={e => setSettleForm({ ...settleForm, toUserId: e.target.value })}
                 >
                   {group.members.map(m => (
-                    <option key={m._id} value={m._id}>{m._id === user?.id ? 'You' : m.name}</option>
+                    <option key={m._id} value={m._id}>{m._id === currentUserId ? 'You' : m.name}</option>
                   ))}
                 </select>
               </div>

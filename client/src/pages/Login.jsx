@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { clearError, loginUser } from '../redux/slices/authSlice'
+import { wakeUpServer } from '../services/api'
 
 function Login() {
   const [formData, setFormData] = useState({ email: '', password: '' })
@@ -15,9 +16,12 @@ function Login() {
 
   useEffect(() => {
     dispatch(clearError())
+    wakeUpServer()
   }, [dispatch])
 
   const handleChange = (e) => {
+    if (localError) setLocalError('')
+    if (error) dispatch(clearError())
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
@@ -25,20 +29,23 @@ function Login() {
     e.preventDefault()
     setLocalError('')
     
-    if (!formData.email || !formData.password) {
+    if (!formData.email.trim() || !formData.password) {
       setLocalError('Please enter both email and password.')
       return
     }
 
     try {
-      const resultAction = await dispatch(loginUser(formData))
+      const resultAction = await dispatch(loginUser({
+        email: formData.email.trim(),
+        password: formData.password
+      }))
       if (loginUser.fulfilled.match(resultAction)) {
         navigate('/dashboard')
       } else {
         const errMsg = resultAction.payload || 'Login failed.'
         // Network error vs auth error
         if (errMsg.toLowerCase().includes('network') || errMsg.toLowerCase().includes('timeout')) {
-          setLocalError('Server is starting up, please wait 30 seconds and try again.')
+          setLocalError('Server is waking up or unreachable, please wait a few seconds and try again.')
         } else {
           setLocalError(errMsg)
         }
