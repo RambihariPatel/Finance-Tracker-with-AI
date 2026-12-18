@@ -99,3 +99,23 @@ export const updateBudget = async (req, res) => {
     });
   }
 };
+
+export const deleteBudget = async (req, res) => {
+  try {
+    await Budget.findOneAndDelete({ userId: req.userId });
+
+    res.status(200).json({
+      success: true,
+      message: 'Budget deleted successfully',
+      data: {
+        monthlyBudget: 0,
+        categoryBudgets: []
+      }
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};

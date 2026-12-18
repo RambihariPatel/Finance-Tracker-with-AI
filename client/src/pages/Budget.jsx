@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { fetchBudget, saveBudget } from '../redux/slices/budgetSlice'
+import { fetchBudget, saveBudget, removeBudget } from '../redux/slices/budgetSlice'
 import { getCurrencySymbol } from '../utils/format'
 import toast from 'react-hot-toast'
 
@@ -58,6 +58,24 @@ function Budget() {
         toast.success('💰 Budget saved successfully!')
       } else {
         toast.error(action.payload || '❌ Failed to save budget. Please try again.')
+      }
+    } catch {
+      toast.error('❌ An error occurred.')
+    }
+  }
+
+  const handleDeleteBudget = async () => {
+    if (!window.confirm('Are you sure you want to delete and reset your entire budget configuration?')) {
+      return
+    }
+    try {
+      const action = await dispatch(removeBudget())
+      if (removeBudget.fulfilled.match(action)) {
+        setLocalBudget(0)
+        setLocalCategories([])
+        toast.success('🗑️ Budget deleted and reset!')
+      } else {
+        toast.error(action.payload || '❌ Failed to delete budget.')
       }
     } catch {
       toast.error('❌ An error occurred.')
@@ -158,7 +176,15 @@ function Budget() {
             </div>
           </div>
 
-          <div className="pt-6 border-t flex justify-end">
+          <div className="pt-6 border-t flex flex-col sm:flex-row justify-between gap-3">
+            <button
+              type="button"
+              onClick={handleDeleteBudget}
+              disabled={loading || (Number(monthlyBudget) === 0 && categories.length === 0)}
+              className="bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-3 px-6 rounded-lg transition disabled:opacity-40"
+            >
+              Delete / Reset Budget
+            </button>
             <button 
               type="submit" 
               disabled={loading}

@@ -30,6 +30,7 @@ describe('Finance Tracker Backend API & Services', () => {
       ['get', '/api/auth/me'],
       ['get', '/api/transactions'],
       ['get', '/api/budget'],
+      ['delete', '/api/budget'],
       ['get', '/api/dashboard/summary'],
       ['get', '/api/goals'],
       ['get', '/api/subscriptions'],

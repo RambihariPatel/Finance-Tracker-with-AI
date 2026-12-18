@@ -21,6 +21,15 @@ export const saveBudget = createAsyncThunk('budget/save', async (data, { rejectW
   }
 })
 
+export const removeBudget = createAsyncThunk('budget/delete', async (_, { rejectWithValue }) => {
+  try {
+    const response = await budgetService.deleteBudget()
+    return response.data.data
+  } catch (error) {
+    return rejectWithValue(getError(error))
+  }
+})
+
 const initialState = {
   monthlyBudget: 0,
   categories: [],
@@ -63,6 +72,20 @@ const budgetSlice = createSlice({
         }
       })
       .addCase(saveBudget.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload
+      })
+
+      .addCase(removeBudget.pending, (state) => {
+        state.loading = true
+        state.error = ''
+      })
+      .addCase(removeBudget.fulfilled, (state) => {
+        state.loading = false
+        state.monthlyBudget = 0
+        state.categories = []
+      })
+      .addCase(removeBudget.rejected, (state, action) => {
         state.loading = false
         state.error = action.payload
       })
